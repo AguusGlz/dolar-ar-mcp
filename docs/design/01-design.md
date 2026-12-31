@@ -1,6 +1,6 @@
 # dolar-ar-mcp: design
 
-Status: approved for a public repository. Date: December 31, 2026. The first version runs locally; there is no hosted server.
+Status: approved. Date: December 31, 2026. The repository is public and the first version runs locally. There is no hosted server.
 
 ## Decisions
 
@@ -8,8 +8,9 @@ Status: approved for a public repository. Date: December 31, 2026. The first ver
 |---|---|---|
 | Repo visibility | Public, so others can install it and review the code | Private until the first release |
 | License | MIT, which lets anyone reuse the code | No license, so others may read it but not reuse it |
-| Language | README in English; tool descriptions in Spanish, like the people asking | Everything in English |
-| Hosted server | Not decided. The proposal is open access with a request limit | Local use only |
+| Language | Everything in English, including tool descriptions and errors. The model answers in the language of the question | Tool descriptions in Spanish |
+| Request limit | 60 per minute for each client address, over HTTP only | No limit |
+| Hosted server | Not deployed. It needs a separate approval | Local use only |
 
 ## Summary
 
@@ -92,6 +93,8 @@ The server is written in Python 3.13 with the official MCP SDK, httpx and Pydant
 - **Only USDT is ranked.** One stablecoin is enough to compare the crypto route.
 - **Official, MEP and CCL quotes are never dropped for age.** Those markets close at night and on holidays, so the answer shows the date instead.
 - **HTTP keeps no sessions.** It can run on serverless hosting.
+- **The request limit is counted in memory.** It needs no database, but each serverless instance counts separately and starts from zero. It slows down one heavy client; a global limit belongs in the hosting firewall.
+- **The client address comes from a header only on Vercel.** Vercel overwrites that header. Elsewhere a caller could fake it, so the server uses the connection address.
 - **Rates are cached for 60 seconds and inflation for one hour.** This limits the load on free services.
 
 ## Rules that do not change
@@ -119,13 +122,13 @@ Work happens on short branches that merge into main through pull requests. The a
 
 ## Delivery plan
 
-1. **Local version.** Done: five tools and 29 tests, checked with live data over stdio and HTTP.
+1. **Local version.** Done: five tools with automated tests, checked with live data over stdio and HTTP.
 2. **Repository.** Done: public repo with an MIT license, a README and passing automated checks.
 3. **Real use.** Connect it to Claude and try at least 20 questions in Argentine Spanish. Record wrong tools or wrong amounts and fix the descriptions.
 4. **First release.** Tag version 0.1.0 with installation steps that work on a clean computer.
-5. **Hosted version.** Only if approved: add a request limit, deploy to Vercel and test it from Claude.
+5. **Hosted version.** The request limit is done. Only if approved: add a firewall limit, deploy to Vercel and test it from Claude.
 
-The related projects, revisor and evals-lab, are on hold. This plan does not depend on them.
+This plan does not depend on the related projects, revisor and evals-lab.
 
 ## Risks
 
@@ -134,15 +137,16 @@ The related projects, revisor and evals-lab, are on hold. This plan does not dep
 | A source changes or shuts down | Validate the format, report what is missing and compare the rest |
 | The assumed broker fee is wrong for the person | State it in every comparison and allow another value |
 | Someone treats the answer as financial advice | Say it is not advice in the instructions and the README |
-| Heavy use of a hosted server | Add a request limit before sharing it; there is none today |
+| Heavy use of a hosted server | A limit per client address on each instance. Add a firewall limit before sharing it widely |
 | Few people choose it over existing servers | Focus on route comparison instead of adding more data |
 
 ## How we know it works
 
 | Check | Target | Today |
 |---|---|---|
-| Automated tests | All pass without network access | 29 pass |
+| Automated tests | All pass without network access | 38 pass |
 | Five tools with live data | Work over stdio and HTTP | All five checked |
+| Request limit | Rejects extra requests and recovers after a minute | Covered by tests |
 | One source down | The comparison continues and says so | Covered by a test |
 | 20 questions in Argentine Spanish | Right tool and amount in at least 18 | Not measured |
 | Installation on a clean computer | Works by following the README | Not tested |

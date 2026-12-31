@@ -18,7 +18,7 @@ def dollar(casa: str, compra: float, venta: float) -> dict[str, Any]:
 
 
 class FakeApis:
-    """Responde como las APIs públicas. Cada test puede cambiar o cortar una."""
+    """Answers like the public APIs. Each test can change one or take it down."""
 
     def __init__(self) -> None:
         now = int(time.time())
@@ -30,13 +30,13 @@ class FakeApis:
                 dollar("bolsa", 1090, 1100),
                 dollar("contadoconliqui", 1190, 1200),
                 dollar("blue", 940, 950),
-                dollar("desconocido", 1, 1),
+                dollar("unknown", 1, 1),
             ],
             "/api/usdt/ars/1": {
-                "cara": {"totalAsk": 1300, "totalBid": 1210, "time": now},
-                "barata": {"totalAsk": 1250, "totalBid": 1200, "time": now},
-                "vieja": {"totalAsk": 500, "totalBid": 5000, "time": now - 86400},
-                "vacia": {"totalAsk": 0, "totalBid": 1400, "time": now},
+                "expensive": {"totalAsk": 1300, "totalBid": 1210, "time": now},
+                "cheap": {"totalAsk": 1250, "totalBid": 1200, "time": now},
+                "old": {"totalAsk": 500, "totalBid": 5000, "time": now - 86400},
+                "empty": {"totalAsk": 0, "totalBid": 1400, "time": now},
                 "binancep2p": {"totalAsk": 1240, "totalBid": 1235, "time": now},
             },
             "/v1/cotizaciones/dolares/bolsa/2026/12/01": {
@@ -56,7 +56,7 @@ class FakeApis:
     def __call__(self, request: httpx.Request) -> httpx.Response:
         self.calls.append(request.url.path)
         if request.url.host in self.down:
-            raise httpx.ConnectError("sin conexión")
+            raise httpx.ConnectError("no connection")
         if request.url.path not in self.responses:
             return httpx.Response(404)
         return httpx.Response(200, json=self.responses[request.url.path])

@@ -1,4 +1,4 @@
-"""Cuentas puras: no leen la red ni el reloj."""
+"""Pure calculations: they never read the network or the clock."""
 
 from datetime import datetime, timedelta
 from math import prod
@@ -16,14 +16,14 @@ from dolar_ar_mcp.models import (
 MAX_CRYPTO_AGE = timedelta(hours=1)
 
 RECEIVES = {
-    DollarType.OFICIAL: "dólares en tu cuenta bancaria",
-    DollarType.MEP: "dólares en tu cuenta del país, a través de un bróker",
-    DollarType.CCL: "dólares en una cuenta del exterior, a través de un bróker",
+    DollarType.OFICIAL: "dollars in your bank account",
+    DollarType.MEP: "dollars in your account in Argentina, through a broker",
+    DollarType.CCL: "dollars in an account abroad, through a broker",
 }
 
 
 def usable_crypto(rates: list[CryptoRate], now: datetime, *, include_p2p: bool) -> list[CryptoRate]:
-    """Saca los precios vacíos y los viejos, que suelen parecer los más convenientes."""
+    """Drops empty and old prices, which often look like the best ones."""
     return [
         rate
         for rate in rates
@@ -42,8 +42,8 @@ def build_routes(
     broker_fee_pct: float,
     max_exchanges: int = 5,
 ) -> list[Route]:
-    """Compara cuánto se recibe por cada ruta. `crypto` ya tiene que venir filtrado."""
-    buying = operation == "comprar"
+    """Compares what each route pays out. `crypto` must already be filtered."""
+    buying = operation == "buy"
     fee = broker_fee_pct / 100
     options: list[tuple[str, float, str, datetime]] = []
 
@@ -53,13 +53,13 @@ def build_routes(
         rate = dollar.sell if buying else dollar.buy
         if dollar.type is not DollarType.OFICIAL:
             rate = rate / (1 - fee) if buying else rate * (1 - fee)
-        receives = RECEIVES[dollar.type] if buying else "pesos en tu cuenta"
+        receives = RECEIVES[dollar.type] if buying else "pesos in your account"
         options.append((dollar.type.value, rate, receives, dollar.updated_at))
 
     best_crypto = sorted(crypto, key=lambda r: r.sell if buying else -r.buy)[:max_exchanges]
     for exchange in best_crypto:
         rate = exchange.sell if buying else exchange.buy
-        receives = f"USDT en {exchange.exchange}, no dólares" if buying else "pesos en la app"
+        receives = f"USDT in {exchange.exchange}, not dollars" if buying else "pesos in the app"
         options.append((f"usdt:{exchange.exchange}", rate, receives, exchange.updated_at))
 
     def result(rate: float) -> float:
@@ -83,17 +83,17 @@ def build_routes(
 def adjust_for_inflation(
     amount: float, from_month: str, to_month: str, inflation: list[MonthlyInflation]
 ) -> InflationAdjustment:
-    """Lleva un monto de un mes a otro. La inflación del mes de origen no se cuenta."""
+    """Moves an amount between months. Inflation in the starting month is not counted."""
     if from_month >= to_month:
-        raise ValueError("El mes de origen tiene que ser anterior al de destino.")
+        raise ValueError("The starting month must be earlier than the final month.")
     available = {entry.month for entry in inflation}
     first, last = min(available), max(available)
     if from_month < first or to_month > last:
-        raise ValueError(f"Hay datos de inflación desde {first} hasta {last}.")
+        raise ValueError(f"Inflation data is available from {first} to {last}.")
     months = [entry for entry in inflation if from_month < entry.month <= to_month]
     start, end = (int(month[:4]) * 12 + int(month[5:]) for month in (from_month, to_month))
     if len(months) != end - start:
-        raise ValueError("A la fuente le faltan meses de inflación en ese período.")
+        raise ValueError("The source is missing inflation months in that period.")
     factor = prod(1 + entry.pct / 100 for entry in months)
     return InflationAdjustment(
         amount=amount,

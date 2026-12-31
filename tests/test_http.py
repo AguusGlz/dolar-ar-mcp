@@ -14,10 +14,10 @@ HEADERS = {"Accept": "application/json, text/event-stream"}
 
 
 @pytest.mark.parametrize(
-    ("host", "status"), [("mi-mcp.example.com", 200), ("otro.example.com", 421)]
+    ("host", "status"), [("my-mcp.example.com", 200), ("other.example.com", 421)]
 )
 async def test_only_answers_to_known_hosts(apis, monkeypatch, host, status):
-    monkeypatch.setenv("MCP_ALLOWED_HOSTS", "mi-mcp.example.com")
+    monkeypatch.setenv("MCP_ALLOWED_HOSTS", "my-mcp.example.com")
     app = create_app(Sources(httpx.MockTransport(apis)))
     async with (
         app.router.lifespan_context(app),

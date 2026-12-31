@@ -6,7 +6,7 @@ An [MCP](https://modelcontextprotocol.io) server that helps Claude, or any compa
 
 It ranks the official, MEP, CCL and USDT routes by what you receive, with fees included. It reads public data, needs no API keys and never moves money.
 
-The tool descriptions are in Spanish, like the people asking. This README and the [design document](docs/design/01-design.md) are in English.
+You can ask in Argentine Spanish or English: the server explains terms such as "luca", "palo" and "verdes" to the model. The reasoning behind the project is in the [design document](docs/design/01-design.md).
 
 ## Tools
 
@@ -55,7 +55,11 @@ claude mcp add dolar-ar -- uv run --directory /path/to/dolar-ar-mcp dolar-ar-mcp
 uv run uvicorn app:app
 ```
 
-To serve it from another domain, add the host to `MCP_ALLOWED_HOSTS`, separated by commas. Vercel hosts are detected automatically. The server has no request limit yet, so add one before exposing it publicly.
+To serve it from another domain, add the host to `MCP_ALLOWED_HOSTS`, separated by commas. Vercel hosts are detected automatically.
+
+Each client address can make 60 requests per minute. After that, the server answers `429` and says how long to wait. Change the number with `MCP_RATE_LIMIT_PER_MINUTE`.
+
+The count lives in the memory of each process, so on serverless hosting every instance counts separately and starts from zero. This slows down a single heavy client, but it is not a global limit or protection against an attack. For that, also set a limit in your host's firewall. Behind a proxy other than Vercel, all clients may share one address and one limit.
 
 ## How it compares
 
