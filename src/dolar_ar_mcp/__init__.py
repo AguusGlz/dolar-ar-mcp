@@ -1,1 +1,1 @@
-"""Servidor MCP con datos económicos de Argentina."""
+"""MCP server with economic data from Argentina."""

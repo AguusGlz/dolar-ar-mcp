@@ -1,4 +1,4 @@
-"""Lectura de las APIs públicas, con una caché corta para no consultarlas de más."""
+"""Reads the public APIs, with a short cache to avoid calling them too often."""
 
 import asyncio
 import time
@@ -25,7 +25,7 @@ ARGENTINA_DATOS = "https://api.argentinadatos.com/v1"
 RATES_TTL = 60.0
 INFLATION_TTL = 3600.0
 
-# Cómo llaman las fuentes a cada dólar.
+# What the sources call each dollar.
 CASAS = {
     DollarType.OFICIAL: "oficial",
     DollarType.MEP: "bolsa",
@@ -39,11 +39,11 @@ TYPES = {casa: dollar_type for dollar_type, casa in CASAS.items()}
 
 
 class SourceError(Exception):
-    """Una fuente no respondió o respondió algo inesperado."""
+    """A source did not answer, or answered something unexpected."""
 
 
 class NotFoundError(SourceError):
-    """La fuente no tiene el dato pedido."""
+    """The source does not have the requested data."""
 
 
 class _Dolar(BaseModel):
@@ -90,7 +90,7 @@ class Sources:
                 updated_at=row.fechaActualizacion,
             )
             for row in rows
-            # Un precio en cero es un dato que falta, no una cotización.
+            # A zero price is missing data, not a quote.
             if row.casa in TYPES and row.compra > 0 and row.venta > 0
         ]
 
@@ -127,9 +127,9 @@ class Sources:
         try:
             value = adapter.validate_json(response.content)
         except ValidationError as error:
-            raise SourceError(f"{response.url.host} respondió con un formato inesperado") from error
+            raise SourceError(f"{response.url.host} returned an unexpected format") from error
         now = self._clock()
-        # Las fechas históricas generan muchas URL: lo vencido se descarta para que no crezca.
+        # Past dates create many URLs, so expired entries are dropped to keep the cache small.
         self._cache = {k: v for k, v in self._cache.items() if now - v[0] < INFLATION_TTL}
         self._cache[url] = (now, value)
         return value
@@ -143,11 +143,11 @@ class Sources:
                 try:
                     response = await client.get(url)
                     if response.status_code == 404:
-                        raise NotFoundError(f"{host} no tiene ese dato")
+                        raise NotFoundError(f"{host} does not have that data")
                     response.raise_for_status()
                     return response
                 except httpx.HTTPError as error:
                     if attempt == 1:
-                        raise SourceError(f"{host} no está respondiendo") from error
+                        raise SourceError(f"{host} is not responding") from error
                     await asyncio.sleep(0.3)
-        raise AssertionError("inalcanzable")
+        raise AssertionError("unreachable")

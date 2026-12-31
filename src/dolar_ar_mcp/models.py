@@ -1,4 +1,4 @@
-"""Datos que devuelven las tools."""
+"""Data returned by the tools."""
 
 from datetime import date, datetime
 from enum import StrEnum
@@ -18,30 +18,32 @@ class DollarType(StrEnum):
 
 
 Stablecoin = Literal["USDT", "USDC"]
-Operation = Literal["comprar", "vender"]
+Operation = Literal["buy", "sell"]
 
 
 class DollarRate(BaseModel):
     type: DollarType
-    buy: float = Field(description="Pesos que te pagan por cada dólar que vendés")
-    sell: float = Field(description="Pesos que te cuesta cada dólar que comprás")
+    buy: float = Field(description="Pesos you are paid for each dollar you sell")
+    sell: float = Field(description="Pesos you pay for each dollar you buy")
     updated_at: datetime
 
 
 class CryptoRate(BaseModel):
     exchange: str
-    p2p: bool = Field(description="Si se opera con otra persona y no con la plataforma")
-    buy: float = Field(description="Pesos que te pagan por unidad, con comisión incluida")
-    sell: float = Field(description="Pesos que te cuesta cada unidad, con comisión incluida")
+    p2p: bool = Field(description="Whether you trade with another person instead of the platform")
+    buy: float = Field(description="Pesos you are paid per unit, fee included")
+    sell: float = Field(description="Pesos you pay per unit, fee included")
     updated_at: datetime
 
 
 class Route(BaseModel):
     route: str
-    rate: float = Field(description="Pesos por dólar, con comisión incluida")
-    result: float = Field(description="Lo que recibís, en la moneda de `result_currency`")
-    gap_vs_best_pct: float = Field(description="Cuánto menos recibís que con la mejor ruta, en %")
-    receives: str = Field(description="Qué recibís y dónde queda")
+    rate: float = Field(description="Pesos per dollar, fee included")
+    result: float = Field(description="What you receive, in `result_currency`")
+    gap_vs_best_pct: float = Field(
+        description="How much less you receive than with the best route, in %"
+    )
+    receives: str = Field(description="What you receive and where it ends up")
     updated_at: datetime
 
 
@@ -50,7 +52,7 @@ class RouteComparison(BaseModel):
     amount: float
     amount_currency: Literal["ARS", "USD"]
     result_currency: Literal["ARS", "USD"]
-    routes: list[Route] = Field(description="De la que más rinde a la que menos")
+    routes: list[Route] = Field(description="From the best result to the worst")
     notes: list[str]
 
 
@@ -62,7 +64,7 @@ class HistoricalRate(BaseModel):
 
 
 class MonthlyInflation(BaseModel):
-    month: str = Field(description="AAAA-MM")
+    month: str = Field(description="YYYY-MM")
     pct: float
 
 
