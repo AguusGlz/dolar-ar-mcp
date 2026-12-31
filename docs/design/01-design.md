@@ -1,15 +1,15 @@
 # dolar-ar-mcp: design
 
-Status: draft for review. Date: December 31, 2026. The first version runs locally; nothing has been published.
+Status: approved for a public repository. Date: December 31, 2026. The first version runs locally; there is no hosted server.
 
-## Decisions needed
+## Decisions
 
-| Decision | Proposal | Alternative |
+| Decision | Choice | Alternative |
 |---|---|---|
 | Repo visibility | Public, so others can install it and review the code | Private until the first release |
 | License | MIT, which lets anyone reuse the code | No license, so others may read it but not reuse it |
 | Language | README in English; tool descriptions in Spanish, like the people asking | Everything in English |
-| Hosted server | Later, open to anyone with a request limit | Local use only |
+| Hosted server | Not decided. The proposal is open access with a request limit | Local use only |
 
 ## Summary
 
@@ -104,7 +104,7 @@ The server is written in Python 3.13 with the official MCP SDK, httpx and Pydant
 
 ## Project organization
 
-There is one GitHub repository, AguusGlz/dolar-ar-mcp. The existing local folder becomes that repository, so no other folder is needed.
+There is one GitHub repository, AguusGlz/dolar-ar-mcp. It holds the whole project.
 
 | Path | Contents |
 |---|---|
@@ -120,7 +120,7 @@ Work happens on short branches that merge into main through pull requests. The a
 ## Delivery plan
 
 1. **Local version.** Done: five tools and 29 tests, checked with live data over stdio and HTTP.
-2. **Repository.** Create the GitHub repo, add the license and the README, and get the automated checks passing.
+2. **Repository.** Done: public repo with an MIT license, a README and passing automated checks.
 3. **Real use.** Connect it to Claude and try at least 20 questions in Argentine Spanish. Record wrong tools or wrong amounts and fix the descriptions.
 4. **First release.** Tag version 0.1.0 with installation steps that work on a clean computer.
 5. **Hosted version.** Only if approved: add a request limit, deploy to Vercel and test it from Claude.
